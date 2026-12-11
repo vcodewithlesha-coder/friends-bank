@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { BankSettings, Currency, InviteCode, Transaction, User } from '../types';
 import { TransactionIcon } from '../components/TransactionIcon';
-import { api, formatMoney } from '../lib/api';
+import { api, formatMoney, getPublicOrigin } from '../lib/api';
 
 interface AdminPageProps {
   onRefresh: () => void;
@@ -163,7 +163,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onRefresh }) => {
   };
 
   const copyInviteLink = (code: string) => {
-    const url = `${window.location.origin}/register?ref=${code}`;
+    const url = `${getPublicOrigin()}/register?ref=${code}`;
     navigator.clipboard.writeText(url);
     setCopiedCode(code);
     setTimeout(() => setCopiedCode(null), 2000);

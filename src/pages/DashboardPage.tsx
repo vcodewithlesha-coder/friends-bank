@@ -12,6 +12,7 @@ import { BankCard, BankSettings, Currency, MoneyRequest, Transaction, User } fro
 import { BankCard3D } from '../components/BankCard3D';
 import { TransactionIcon } from '../components/TransactionIcon';
 import { FriendsPayLogo } from '../components/BankIcons';
+import { MobileDashboardView } from '../components/MobileDashboardView';
 import { SbpLogo } from './TransfersPage';
 import { api, formatMoney } from '../lib/api';
 
@@ -75,7 +76,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <>
+      {/* ==================== MOBILE NATIVE APP HOME (ALFA-BANK STYLE, COMPLETELY DISTINCT FROM WEB) ==================== */}
+      <div className="md:hidden">
+        <MobileDashboardView
+          user={user}
+          cards={cards}
+          transactions={transactions}
+          requests={requests}
+          settings={settings}
+          privacyMode={privacyMode}
+          onRequestAction={handleRequestAction}
+        />
+      </div>
+
+      {/* ==================== DESKTOP WEB HOME ==================== */}
+      <div className="hidden md:block max-w-5xl mx-auto space-y-6">
       {/* ==================== 1. МОЯ КАРТА (EXACT CLEAN REFERENCE LAPTOP LAYOUT) ==================== */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -410,6 +426,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         )}
       </section>
-    </div>
+      </div>
+    </>
   );
 };

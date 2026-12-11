@@ -45,6 +45,23 @@ export function formatMoney(amount: number, currency: Currency = 'RUB', masked =
   return `${formatted} F$`;
 }
 
+export const PUBLIC_APP_URL = 'https://friends-bank-web-production.up.railway.app';
+
+export function getPublicOrigin(): string {
+  if (typeof window === 'undefined') return PUBLIC_APP_URL;
+  const host = window.location.hostname;
+  if (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.startsWith('192.168.') ||
+    window.location.protocol === 'capacitor:' ||
+    window.location.protocol === 'file:'
+  ) {
+    return PUBLIC_APP_URL;
+  }
+  return window.location.origin;
+}
+
 export function currencySymbol(currency: Currency): string {
   if (currency === 'RUB') return '₽';
   if (currency === 'USD') return '$';

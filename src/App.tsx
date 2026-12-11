@@ -15,6 +15,7 @@ import { FriendsPayCheckoutPage } from './pages/FriendsPayCheckoutPage';
 import { ClickSpark } from './components/ClickSpark';
 import { BankWelcomeLoader } from './components/BankWelcomeLoader';
 import { UpdateNotifier } from './components/UpdateNotifier';
+import { MobileWelcomeGate } from './components/MobileWelcomeGate';
 import { BankCard, BankSettings, MoneyRequest, Transaction, User } from './types';
 import { api, clearToken, getToken } from './lib/api';
 
@@ -156,6 +157,30 @@ const BankAppContainer: React.FC = () => {
   );
 };
 
+const RootEntry: React.FC = () => {
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const isCapacitor =
+      Boolean((window as any).Capacitor?.isNativePlatform?.()) ||
+      window.location.protocol === 'capacitor:' ||
+      /wv|Android.*Version\/[0-9]/i.test(navigator.userAgent);
+    return isCapacitor || window.innerWidth < 768;
+  });
+
+  useEffect(() => {
+    const onResize = () => {
+      const isCapacitor =
+        Boolean((window as any).Capacitor?.isNativePlatform?.()) ||
+        window.location.protocol === 'capacitor:';
+      setIsMobile(isCapacitor || window.innerWidth < 768);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return isMobile ? <MobileWelcomeGate /> : <LandingPage />;
+};
+
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
   const [, setAuthTick] = useState(0);
@@ -182,7 +207,7 @@ const AnimatedRoutes: React.FC = () => {
             path="/"
             element={
               <PageTransition>
-                <LandingPage />
+                <RootEntry />
               </PageTransition>
             }
           />

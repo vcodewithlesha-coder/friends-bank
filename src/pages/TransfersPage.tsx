@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BankSettings, Currency, MoneyRequest, User } from '../types';
-import { api, formatMoney } from '../lib/api';
+import { api, formatMoney, getPublicOrigin } from '../lib/api';
 import { BankBrandIcon, FriendsPayLogo, SUPPORTED_BANKS, SupportedBankId } from '../components/BankIcons';
 
 interface TransfersPageProps {
@@ -771,7 +771,7 @@ export const TransfersPage: React.FC<TransfersPageProps> = ({ user, requests, se
                       <button
                         type="button"
                         onClick={() => {
-                          navigator.clipboard.writeText(`${window.location.origin}/pay/${inv.code}`);
+                          navigator.clipboard.writeText(`${getPublicOrigin()}/pay/${inv.code}`);
                           setCopiedFp(inv.code);
                           setTimeout(() => setCopiedFp(null), 1800);
                         }}
