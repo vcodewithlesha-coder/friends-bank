@@ -128,6 +128,8 @@ export interface BankSettings {
   deposit_apy: number;
   loan_rate: number;
   announcement: string;
+  maintenance_mode?: boolean;
+  maintenance_message?: string;
 }
 
 export interface InviteCode {

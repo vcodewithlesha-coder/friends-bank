@@ -1008,14 +1008,110 @@ app.patch('/api/admin/users/:id', authMiddleware, adminMiddleware, (req, res) =>
 });
 
 app.put('/api/admin/settings', authMiddleware, adminMiddleware, (req, res) => {
-  const allowed = ['usd_rate', 'fc_rate', 'deposit_apy', 'loan_rate', 'announcement'];
+  const allowed = [
+    'usd_rate',
+    'fc_rate',
+    'deposit_apy',
+    'loan_rate',
+    'announcement',
+    'maintenance_mode',
+    'maintenance_message',
+  ];
   const stmt = db.prepare(`INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)`);
   for (const key of allowed) {
     if (req.body[key] !== undefined) {
-      stmt.run(key, String(req.body[key]));
+      const val =
+        key === 'maintenance_mode'
+          ? req.body[key] === true || req.body[key] === '1' || req.body[key] === 1
+            ? '1'
+            : '0'
+          : String(req.body[key]);
+      stmt.run(key, val);
     }
   }
   res.json({ ok: true, settings: getSettingsMap() });
+});
+
+// ==================== APP RELEASES & LIVE AUTO-UPDATE ====================
+app.get('/api/release/latest', (_req, res) => {
+  const settings = getSettingsMap();
+  const row = db
+    .prepare(`SELECT id, version, title, changes_json, created_at FROM app_releases ORDER BY id DESC LIMIT 1`)
+    .get();
+  let changes = [];
+  if (row) {
+    try {
+      changes = JSON.parse(row.changes_json || '[]');
+    } catch {
+      changes = [];
+    }
+  }
+  res.json({
+    release: row
+      ? {
+          id: row.id,
+          version: row.version,
+          title: row.title,
+          changes,
+          created_at: row.created_at,
+        }
+      : null,
+    maintenance: {
+      enabled: settings.maintenance_mode,
+      message: settings.maintenance_message,
+    },
+  });
+});
+
+app.get('/api/admin/releases', authMiddleware, adminMiddleware, (_req, res) => {
+  const rows = db
+    .prepare(`SELECT id, version, title, changes_json, created_at FROM app_releases ORDER BY id DESC LIMIT 30`)
+    .all();
+  res.json({
+    releases: rows.map((r) => ({
+      id: r.id,
+      version: r.version,
+      title: r.title,
+      changes: (() => {
+        try {
+          return JSON.parse(r.changes_json || '[]');
+        } catch {
+          return [];
+        }
+      })(),
+      created_at: r.created_at,
+    })),
+  });
+});
+
+app.post('/api/admin/releases', authMiddleware, adminMiddleware, (req, res) => {
+  const { version, title, changes } = req.body || {};
+  const cleanVer = String(version || '').trim();
+  const cleanTitle = String(title || '').trim();
+  const list = Array.isArray(changes)
+    ? changes.map((c) => String(c).trim()).filter(Boolean)
+    : String(changes || '')
+        .split('\n')
+        .map((c) => c.trim())
+        .filter(Boolean);
+
+  if (!cleanVer || !cleanTitle || list.length === 0) {
+    return res.status(400).json({ error: 'Укажите версию, заголовок и хотя бы одно изменение' });
+  }
+
+  const r = db
+    .prepare(`INSERT INTO app_releases (version, title, changes_json) VALUES (?, ?, ?)`)
+    .run(cleanVer, cleanTitle, JSON.stringify(list));
+
+  res.status(201).json({
+    ok: true,
+    release: {
+      id: Number(r.lastInsertRowid),
+      version: cleanVer,
+      title: cleanTitle,
+      changes: list,
+    },
+  });
 });
 
 // Serve built frontend in production

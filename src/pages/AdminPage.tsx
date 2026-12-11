@@ -7,6 +7,8 @@ import {
   Plus,
   CheckCircle2,
   Search,
+  Wrench,
+  Sparkles,
 } from 'lucide-react';
 import { BankSettings, Currency, InviteCode, Transaction, User } from '../types';
 import { TransactionIcon } from '../components/TransactionIcon';
@@ -16,7 +18,15 @@ interface AdminPageProps {
   onRefresh: () => void;
 }
 
-type AdminTab = 'users' | 'invites' | 'economy';
+type AdminTab = 'users' | 'invites' | 'economy' | 'releases';
+
+interface AppRelease {
+  id: number;
+  version: string;
+  title: string;
+  changes: string[];
+  created_at: string;
+}
 
 export const AdminPage: React.FC<AdminPageProps> = ({ onRefresh }) => {
   const [tab, setTab] = useState<AdminTab>('users');
@@ -39,7 +49,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onRefresh }) => {
     deposit_apy: 16.5,
     loan_rate: 12,
     announcement: '',
+    maintenance_mode: false,
+    maintenance_message: 'Обновляем серверы Friends Bank. Все счета и карты в безопасности — скоро вернёмся.',
   });
+
+  // Releases & Maintenance State
+  const [releases, setReleases] = useState<AppRelease[]>([]);
+  const [relVersion, setRelVersion] = useState('v1.2.0');
+  const [relTitle, setRelTitle] = useState('');
+  const [relChanges, setRelChanges] = useState('');
 
   // New Invite Form
   const [codeInput, setCodeInput] = useState('');
@@ -59,12 +77,57 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onRefresh }) => {
   const [toast, setToast] = useState('');
 
   const loadAdmin = async () => {
-    const data = await api('/api/admin/overview');
+    const [data, relData] = await Promise.all([
+      api('/api/admin/overview'),
+      api('/api/admin/releases').catch(() => ({ releases: [] })),
+    ]);
     setTotals(data.totals);
     setUsers(data.users);
     setInvites(data.invites);
     setTransactions(data.transactions);
     setSettings(data.settings);
+    setReleases(relData.releases || []);
+  };
+
+  const handlePublishRelease = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await api('/api/admin/releases', {
+        method: 'POST',
+        body: JSON.stringify({
+          version: relVersion,
+          title: relTitle,
+          changes: relChanges,
+        }),
+      });
+      setRelTitle('');
+      setRelChanges('');
+      flash(`Обновление ${relVersion} отправлено всем пользователям`);
+      loadAdmin();
+    } catch (err: any) {
+      alert(err.message);
+    }
+  };
+
+  const handleToggleMaintenance = async (enabled: boolean) => {
+    try {
+      const updated = {
+        ...settings,
+        maintenance_mode: enabled,
+      };
+      setSettings(updated);
+      await api('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          maintenance_mode: enabled,
+          maintenance_message: updated.maintenance_message || '',
+        }),
+      });
+      flash(enabled ? 'Режим техработ включён для всех пользователей' : 'Техработы отключены, банк снова открыт');
+      onRefresh();
+    } catch (err: any) {
+      alert(err.message);
+    }
   };
 
   useEffect(() => {
@@ -212,12 +275,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onRefresh }) => {
       </div>
 
       {/* ==================== UNDERLINE ADMIN TABS ==================== */}
-      <div className="flex items-center gap-7 border-b border-[#0F3124]/12">
+      <div className="flex items-center gap-7 border-b border-[#0F3124]/12 overflow-x-auto no-scrollbar">
         {(
           [
             ['users', `Клиенты (${users.length})`],
             ['invites', `Реферальные ссылки (${invites.length})`],
             ['economy', 'Экономика и журнал'],
+            ['releases', 'Обновления и статус'],
           ] as const
         ).map(([id, label]) => {
           const active = tab === id;
@@ -577,6 +641,171 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onRefresh }) => {
                       </div>
                     </div>
                     <div className="font-mono font-extrabold shrink-0">{formatMoney(t.amount, t.currency)}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ==================== TAB 4: RELEASES & MAINTENANCE MODE ==================== */}
+        {tab === 'releases' && (
+          <motion.div
+            key="admin-releases"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="grid lg:grid-cols-12 gap-6"
+          >
+            {/* Left: Maintenance Switch + Publish Release Form */}
+            <div className="lg:col-span-6 space-y-6">
+              {/* Maintenance Mode Control */}
+              <div className="bg-white border border-[#0F3124]/12 p-6 space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 flex items-center justify-center ${
+                        settings.maintenance_mode
+                          ? 'bg-[#0B231A] text-[#A8D08D]'
+                          : 'bg-[#FAF9F6] text-[#0F3124]'
+                      }`}
+                    >
+                      <Wrench className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold">Режим технических работ</h2>
+                      <div className="text-xs text-[#0F3124]/55">
+                        {settings.maintenance_mode
+                          ? 'Активен — друзья видят экран техработ на ПК и телефоне'
+                          : 'Выключен — банк работает в обычном режиме'}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(settings.maintenance_mode)}
+                    onClick={() => handleToggleMaintenance(!settings.maintenance_mode)}
+                    className={`w-12 h-6 shrink-0 transition-colors relative ${
+                      settings.maintenance_mode ? 'bg-[#19694a]' : 'bg-[#0F3124]/20'
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-1 w-4 h-4 bg-white transition-all ${
+                        settings.maintenance_mode ? 'left-7' : 'left-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <label className="block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F3124]/50">
+                    Текст сообщения на экране техработ
+                  </span>
+                  <textarea
+                    rows={2}
+                    value={settings.maintenance_message || ''}
+                    onChange={(e) =>
+                      setSettings({ ...settings, maintenance_message: e.target.value })
+                    }
+                    className="mt-1.5 w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#0F3124]/14 text-sm font-medium outline-none focus:border-[#19694a]"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => handleToggleMaintenance(Boolean(settings.maintenance_mode))}
+                  className="px-4 py-2.5 bg-[#FAF9F6] border border-[#0F3124]/15 hover:border-[#19694a] text-xs font-bold text-[#0F3124]"
+                >
+                  Сохранить текст сообщения
+                </button>
+              </div>
+
+              {/* Publish New Update (Changelog Broadcast) */}
+              <form
+                onSubmit={handlePublishRelease}
+                className="bg-white border border-[#0F3124]/12 p-6 space-y-4"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Sparkles className="w-4 h-4 text-[#19694a]" />
+                  <h2 className="text-base font-extrabold">Выкатить обновление всем</h2>
+                </div>
+                <div className="text-xs text-[#0F3124]/55">
+                  У всех друзей на сайте и в Android APK автоматически появится окно «Что нового» с кнопкой обновления.
+                </div>
+
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <label className="block">
+                    <span className="text-[11px] font-bold text-[#0F3124]/55">Версия</span>
+                    <input
+                      type="text"
+                      required
+                      value={relVersion}
+                      onChange={(e) => setRelVersion(e.target.value)}
+                      placeholder="v1.2.0"
+                      className="mt-1 w-full px-3 py-2.5 bg-[#FAF9F6] border border-[#0F3124]/14 font-mono text-sm font-extrabold outline-none focus:border-[#19694a]"
+                    />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="text-[11px] font-bold text-[#0F3124]/55">Заголовок обновления</span>
+                    <input
+                      type="text"
+                      required
+                      value={relTitle}
+                      onChange={(e) => setRelTitle(e.target.value)}
+                      placeholder="Новые карты и ускорение переводов"
+                      className="mt-1 w-full px-3 py-2.5 bg-[#FAF9F6] border border-[#0F3124]/14 text-sm font-semibold outline-none focus:border-[#19694a]"
+                    />
+                  </label>
+                </div>
+
+                <label className="block">
+                  <span className="text-[11px] font-bold text-[#0F3124]/55">
+                    Список изменений (каждый пункт с новой строки)
+                  </span>
+                  <textarea
+                    rows={4}
+                    required
+                    value={relChanges}
+                    onChange={(e) => setRelChanges(e.target.value)}
+                    placeholder={'Добавлены новые категории кэшбэка\nУскорены переводы по СБП\nОбновлён дизайн чеков'}
+                    className="mt-1 w-full px-3.5 py-2.5 bg-[#FAF9F6] border border-[#0F3124]/14 text-sm font-medium outline-none focus:border-[#19694a]"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  className="w-full py-3 bg-[#0F3124] hover:bg-[#174634] text-white text-sm font-bold transition-colors"
+                >
+                  Опубликовать обновление
+                </button>
+              </form>
+            </div>
+
+            {/* Right: Release History */}
+            <div className="lg:col-span-6 bg-white border border-[#0F3124]/12 p-6 space-y-4">
+              <h2 className="text-base font-extrabold">История релизов ({releases.length})</h2>
+              <div className="divide-y divide-[#0F3124]/10">
+                {releases.map((rel) => (
+                  <div key={rel.id} className="py-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="px-2 py-0.5 bg-[#0B231A] text-[#A8D08D] text-[11px] font-mono font-bold">
+                        {rel.version}
+                      </span>
+                      <span className="text-[11px] font-mono text-[#0F3124]/45">
+                        {new Date(rel.created_at + 'Z').toLocaleString('ru-RU')}
+                      </span>
+                    </div>
+                    <div className="text-sm font-extrabold text-[#0F3124]">{rel.title}</div>
+                    <ul className="space-y-1 text-xs text-[#0F3124]/70">
+                      {rel.changes.map((c, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <Check className="w-3.5 h-3.5 text-[#19694a] mt-0.5 shrink-0" />
+                          <span>{c}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ))}
               </div>

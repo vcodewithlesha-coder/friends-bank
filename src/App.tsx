@@ -14,6 +14,7 @@ import { AdminPage } from './pages/AdminPage';
 import { FriendsPayCheckoutPage } from './pages/FriendsPayCheckoutPage';
 import { ClickSpark } from './components/ClickSpark';
 import { BankWelcomeLoader } from './components/BankWelcomeLoader';
+import { UpdateNotifier } from './components/UpdateNotifier';
 import { BankCard, BankSettings, MoneyRequest, Transaction, User } from './types';
 import { api, clearToken, getToken } from './lib/api';
 
@@ -91,6 +92,7 @@ const BankAppContainer: React.FC = () => {
 
   return (
     <>
+      <UpdateNotifier isAdmin={user.role === 'admin'} />
       {showWelcome && (
         <BankWelcomeLoader
           firstName={user.full_name.split(' ')[0]}
@@ -159,10 +161,12 @@ const AnimatedRoutes: React.FC = () => {
   const [, setAuthTick] = useState(0);
 
   // Group /app/* under one stable key so inner app tabs don't remount the whole shell
-  const routeKey = location.pathname.startsWith('/app') ? '/app' : location.pathname;
+  const isAppRoute = location.pathname.startsWith('/app');
+  const routeKey = isAppRoute ? '/app' : location.pathname;
 
   return (
     <>
+      {!isAppRoute && <UpdateNotifier isAdmin={false} />}
       {/* Sleek sweeping emerald transition progress line on top */}
       <motion.div
         key={`bar-${routeKey}`}

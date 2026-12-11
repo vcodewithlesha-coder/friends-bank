@@ -268,6 +268,32 @@ export function initDatabase() {
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(adminId, 'Вклад «Близкий круг»', 25000, 'RUB', 16.5, 680);
   }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS app_releases (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      version TEXT NOT NULL,
+      title TEXT NOT NULL,
+      changes_json TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+  `);
+
+  const releaseCount = db.prepare(`SELECT COUNT(*) AS cnt FROM app_releases`).get().cnt;
+  if (releaseCount === 0) {
+    db.prepare(
+      `INSERT INTO app_releases (version, title, changes_json) VALUES (?, ?, ?)`
+    ).run(
+      'v1.1.0',
+      'Мобильное приложение Friends Bank и автообновления',
+      JSON.stringify([
+        'Полноэкранная страница чека и деталей операции с квитанцией и ЭЦП',
+        'Адаптация интерфейса под телефон и нативный Android APK',
+        'Выбор карты списания прямо внутри общих копилок',
+        'Система автоматических обновлений со списком изменений',
+      ])
+    );
+  }
 }
 
 export function getSettingsMap() {
@@ -280,5 +306,9 @@ export function getSettingsMap() {
     deposit_apy: parseFloat(map.deposit_apy || '16.5'),
     loan_rate: parseFloat(map.loan_rate || '12.0'),
     announcement: map.announcement || '',
+    maintenance_mode: map.maintenance_mode === '1',
+    maintenance_message:
+      map.maintenance_message ||
+      'Обновляем серверы и платёжный шлюз Friends Bank. Все счета и карты в безопасности — скоро вернёмся.',
   };
 }
