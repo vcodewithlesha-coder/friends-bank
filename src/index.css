@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: #F5F3EE;
+    color: #0F3124;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Holographic shimmer for Freelance & Custom Holo cards */
+@keyframes holoShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.holo-card-bg {
+  background: linear-gradient(
+    125deg,
+    #d9dde2 0%,
+    #e8f4f8 18%,
+    #f6e6f5 36%,
+    #d6efe4 54%,
+    #f3eed8 72%,
+    #d2dce6 100%
+  );
+  background-size: 260% 260%;
+  animation: holoShift 8s ease infinite;
+}
+
+/* Smooth curved radial stroke burst on click */
+@keyframes sparkArcDraw {
+  0% {
+    stroke-dasharray: 4 44;
+    stroke-dashoffset: 6;
+    opacity: 0.95;
+  }
+  45% {
+    stroke-dasharray: 16 44;
+    stroke-dashoffset: -8;
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dasharray: 2 44;
+    stroke-dashoffset: -34;
+    opacity: 0;
+  }
+}
+
+.click-spark-arc {
+  animation: sparkArcDraw 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Tactile micro-interaction press for all buttons & links */
+button,
+a {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Subtle emerald card hover glow */
+.bank-surface {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+}
+.bank-surface:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -16px rgba(15, 49, 36, 0.16);
+}
+
+/* Subtle glass scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 49, 36, 0.18);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 49, 36, 0.35);
+}
