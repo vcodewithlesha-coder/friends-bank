@@ -97,6 +97,7 @@ export const CardsStudioPage: React.FC<CardsStudioPageProps> = ({
   // Alfa-Bank view modes: 'wallet' (list + full Alfa card detail) | 'create' (2-step studio)
   const [view, setView] = useState<'wallet' | 'create'>('wallet');
   const [selectedCardId, setSelectedCardId] = useState<number | null>(cards[0]?.id ?? null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [detailFlipped, setDetailFlipped] = useState(false);
   const [showSecrets, setShowSecrets] = useState(false);
   const [copiedNum, setCopiedNum] = useState(false);
@@ -268,7 +269,7 @@ export const CardsStudioPage: React.FC<CardsStudioPageProps> = ({
             className="flex-1 grid lg:grid-cols-12 gap-6 items-stretch"
           >
             {/* Left Column: Full-Height Sharp Minimal Wallet List */}
-            <div className="lg:col-span-5 bg-white border border-[#0F3124]/15 overflow-hidden flex flex-col justify-between">
+            <div className={`lg:col-span-5 bg-white border border-[#0F3124]/15 overflow-hidden flex-col justify-between ${mobileShowDetail ? 'hidden lg:flex' : 'flex'}`}>
               <div>
                 <div className="px-5 py-4 border-b border-[#0F3124]/10 flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-widest text-[#0F3124]/50">
@@ -290,6 +291,7 @@ export const CardsStudioPage: React.FC<CardsStudioPageProps> = ({
                           setSelectedCardId(c.id);
                           setDetailFlipped(false);
                           setShowSecrets(false);
+                          setMobileShowDetail(true);
                         }}
                         className={`w-full px-5 py-4 flex items-center justify-between gap-3 text-left transition-colors ${
                           isSelected ? 'bg-[#FAF9F6] border-l-2 border-[#19694a]' : 'hover:bg-[#FAF9F6]/70'
@@ -348,8 +350,21 @@ export const CardsStudioPage: React.FC<CardsStudioPageProps> = ({
                 initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.22 }}
-                className="lg:col-span-7 bg-white border border-[#0F3124]/15 flex flex-col divide-y divide-[#0F3124]/12"
+                className={`lg:col-span-7 bg-white border border-[#0F3124]/15 flex-col divide-y divide-[#0F3124]/12 ${mobileShowDetail ? 'flex' : 'hidden lg:flex'}`}
               >
+                {/* Mobile Back Bar (like Alfa-Bank mobile card screen) */}
+                <div className="lg:hidden px-4 py-3 bg-[#FAF9F6] flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setMobileShowDetail(false)}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F3124]"
+                  >
+                    <ArrowLeft className="w-4 h-4" /> Все карты ({cards.length})
+                  </button>
+                  <span className="text-[11px] font-mono text-[#0F3124]/50">
+                    {selectedCard.card_number.slice(-4)}
+                  </span>
+                </div>
                 {/* 1. TOP ACCOUNT HERO: Balance + 3D Card + Sharp Rectangular Buttons */}
                 <div className="p-6 space-y-6">
                   <div className="grid sm:grid-cols-12 gap-6 items-center">

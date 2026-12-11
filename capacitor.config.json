@@ -1,0 +1,17 @@
+{
+  "appId": "com.friendsbank.app",
+  "appName": "Friends Bank",
+  "webDir": "dist",
+  "server": {
+    "url": "https://friends-bank-web-production.up.railway.app",
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": [
+      "friends-bank-web-production.up.railway.app"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#0F3124",
+    "allowMixedContent": false
+  }
+}

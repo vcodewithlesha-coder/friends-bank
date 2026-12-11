@@ -96,7 +96,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           )}
         </div>
 
-        <div className="relative bg-white rounded-2xl p-6 sm:p-7 border border-[#0F3124]/10 grid md:grid-cols-12 gap-7 items-center">
+        <div className="relative bg-white rounded-2xl p-4 sm:p-7 border border-[#0F3124]/10 grid md:grid-cols-12 gap-5 sm:gap-7 items-center">
           {/* Left: Frameless Creative Left Arrow + Clickable 3D Card */}
           {activeCard && (
             <div className="md:col-span-5 relative flex items-center gap-3">

@@ -314,7 +314,7 @@ export const TransfersPage: React.FC<TransfersPageProps> = ({ user, requests, se
   return (
     <div className="space-y-6">
       {/* Clean Underline Sub-navigation Tabs with distinct brand icons */}
-      <div className="flex items-center gap-6 overflow-x-auto pb-2 border-b border-[#0F3124]/10">
+      <div className="flex items-center gap-6 overflow-x-auto no-scrollbar pb-2 border-b border-[#0F3124]/10">
         {(
           [
             ['transfer', 'Перевод другу', <Send key="t" className="w-3.5 h-3.5" />],

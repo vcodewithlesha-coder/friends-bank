@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left friend head -->
+    <path
+        android:fillColor="#A8D08D"
+        android:pathData="M43,39m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0" />
+    <!-- Right friend head -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65,43m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+    <!-- Embracing green arc -->
+    <path
+        android:fillColor="#76A962"
+        android:pathData="M34,63 C34,51 42,48 53,52 C61,55 68,54 74,58 C70,69 57,76 44,74 C37,73 34,69 34,63 Z" />
+    <!-- Foreground white hugging ribbon -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,62 C52,58 63,56 72,60 C74,61 75,65 72,68 C65,75 51,77 41,72 C38,70 40,65 45,62 Z" />
+</vector>
